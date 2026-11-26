@@ -1,4 +1,5 @@
 import FWCore.ParameterSet.Config as cms
+from Configuration.ProcessModifiers.alpaka_cff import alpaka
 
 hltParticleFlowRecHitHBHE = cms.EDProducer("PFRecHitProducer",
     navigator = cms.PSet(
@@ -39,4 +40,13 @@ hltParticleFlowRecHitHBHE = cms.EDProducer("PFRecHitProducer",
         ),
         src = cms.InputTag("hltHbhereco")
     ))
+)
+
+_hltParticleFlowRecHitHBHE_alpaka = cms.EDProducer("LegacyPFRecHitProducer",
+    src = cms.InputTag("hltParticleFlowRecHitHBHESoA")
+)
+alpaka.toReplaceWith(hltParticleFlowRecHitHBHE, _hltParticleFlowRecHitHBHE_alpaka)
+
+hltParticleFlowRecHitHBHESerialSync = _hltParticleFlowRecHitHBHE_alpaka.clone(
+    src = "hltParticleFlowRecHitHBHESoASerialSync"
 )

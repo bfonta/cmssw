@@ -1,4 +1,5 @@
 import FWCore.ParameterSet.Config as cms
+from Configuration.ProcessModifiers.alpaka_cff import alpaka
 
 hltHbhereco = cms.EDProducer("HBHEPhase1Reconstructor",
     algoConfigClass = cms.string(''),
@@ -137,4 +138,15 @@ hltHbhereco = cms.EDProducer("HBHEPhase1Reconstructor",
     sipmQTSShift = cms.int32(0),
     tsFromDB = cms.bool(False),
     use8ts = cms.bool(True)
+)
+
+# Heterogeneous version: convert the SoA rechits produced by hltHbheRecoSoA into legacy rechits
+_hltHbhereco_alpaka = cms.EDProducer("HcalRecHitSoAToLegacy",
+    src = cms.InputTag("hltHbheRecoSoA")
+)
+alpaka.toReplaceWith(hltHbhereco, _hltHbhereco_alpaka)
+
+# CPU reference used by the 'alpakaValidationHLT' process modifier
+hltHbherecoSerialSync = _hltHbhereco_alpaka.clone(
+    src = "hltHbheRecoSoASerialSync"
 )
