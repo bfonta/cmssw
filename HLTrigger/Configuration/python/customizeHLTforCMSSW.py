@@ -454,6 +454,13 @@ def customizeHLTfor52289(process):
     return process
 
 
+def customizeHLTfor52685(process):
+    """HLTMhtFilter is replaced by HLTHtMhtFilter, which does not require any HT parameter if htLabels is not set"""
+    for old in list(filters_by_type(process, 'HLTMhtFilter')):
+        replace_with(old, cms.EDFilter('HLTHtMhtFilter', **{name: getattr(old, name) for name in old.parameterNames_()}))
+    return process
+
+
 # CMSSW version specific customizations
 def customizeHLTforCMSSW(process, menuType="GRun"):
 
@@ -465,5 +472,6 @@ def customizeHLTforCMSSW(process, menuType="GRun"):
     process = customizeHLTfor51085(process)
     process = customizeHLTfor52006(process)
     process = customizeHLTfor52289(process)
+    process = customizeHLTfor52685(process)
 
     return process
