@@ -7,7 +7,7 @@ from SimCalorimetry.HGCalAssociatorProducers.hltLCToSCAssociation_cfi import hlt
 hltBarrelValidator = _barrelValidator.clone(
     lclTag = 'hltMergeLayerClusters',
     hits = 'hltRecHitMapProducer:RefProdVectorPFRecHitCollection',
-    rechitmapTag = 'hltRecHitMapProducer:barrelRecHitMap',
+    rechitmapTag = 'hltRecHitMapProducer:pfRecHitMap',
     associator = ['hltBarrelLayerClusterCaloParticleAssociation',],
     associatorSim = ['hltBarrelLayerClusterSimClusterAssociation',],
     doTrackstersPlots = False,

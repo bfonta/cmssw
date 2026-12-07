@@ -2,7 +2,7 @@ import FWCore.ParameterSet.Config as cms
 
 from SimCalorimetry.HGCalAssociatorProducers.barrelLCToSCAssociatorByEnergyScoreProducer_cfi import *
 hltBarrelLCToSCAssociatorByEnergyScoreProducer = barrelLCToSCAssociatorByEnergyScoreProducer.clone(
-    hitMapTag = 'hltRecHitMapProducer:barrelRecHitMap',
+    hitMapTag = 'hltRecHitMapProducer:pfRecHitMap',
     hits = 'hltRecHitMapProducer:RefProdVectorPFRecHitCollection'
 )
 
