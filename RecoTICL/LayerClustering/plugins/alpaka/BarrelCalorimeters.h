@@ -26,7 +26,9 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::barrelclue {
   };
 
   struct HCAL {
-    static constexpr uint32_t kNumberOfLayers = 8;
+    // The layer is the HCAL depth, which starts from 1 (HB has depths 1-4): layer 0 is always empty,
+    // as in the legacy BarrelCLUEAlgo
+    static constexpr uint32_t kNumberOfLayers = 5;
 
     ALPAKA_FN_HOST_ACC static uint32_t layer(reco::PFRecHitDeviceCollection::ConstView hits, uint32_t i) {
       return static_cast<uint32_t>(hits[i].depth());
