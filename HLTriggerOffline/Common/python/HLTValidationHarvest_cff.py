@@ -20,11 +20,13 @@ from Validation.HGCalValidation.HLTHGCalPostProcessor_cff import *
 from Validation.HLTrigger.HLTGenValidationHarvesting_cff import *
 from Validation.HGCalValidation.BarrelPostProcessor_cff import *
 from Validation.MtdValidation.hltMtdPostProcessor_cff import *
+from Validation.RecoParticleFlow.hltPFPostProcessor_cfi import hltPFClusterPostProcessor
 
 hltpostvalidation = cms.Sequence( 
     postProcessorHLTtrackingSequence
     +postProcessorHLTvertexing
     +postProcessorHLTvertexingReconstructableSim
+    +hltPFClusterPostProcessor
     +HLTSecondaryVertexPostProcessorSequence
     +HLTMuonPostVal
     +HLTTauPostVal
