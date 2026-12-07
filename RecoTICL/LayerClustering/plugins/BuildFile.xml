@@ -42,7 +42,7 @@
   <use name="HeterogeneousCore/AlpakaInterface"/>
   <use name="RecoLocalCalo/HGCalRecAlgos"/>
   <!-- <use name="RecoLocalCalo/HGCalRecProducers"/> -->
-  <!-- <use name="RecoParticleFlow/PFRecHitProducer"/> -->
+  <use name="RecoParticleFlow/PFRecHitProducer"/>
   <use name="RecoTICL/LayerClustering"/>
   <use name="alpaka"/>
   <use name="cluestering"/>
