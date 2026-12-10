@@ -194,7 +194,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
     // As in the legacy BarrelCLUEAlgo, rechits below the density threshold are only attached to a
     // higher-density rechit within dc: the outlier distance is dc as well.
-    clue::Clusterer<2> algo(queue, dc, kappa, dc);
+    clue::Clusterer<2> algo(dc, kappa, dc);
     // Clustering in (eta, phi), with phi periodic
     constexpr float kTwoPi = 2.f * static_cast<float>(M_PI);
     algo.setWrappedCoordinates(0, 1);
@@ -207,10 +207,9 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     alpaka::wait(queue);
 
     const auto h_nClusters = static_cast<unsigned int>(d_points.n_clusters());
-    auto seeds = algo.getSeeds();
-    const auto nseeds = static_cast<uint32_t>(seeds.size());
-    // Every cluster has exactly one seed
-    assert(nseeds == h_nClusters);
+    // One seed per cluster: element c is the index of the seed of cluster c
+    auto seeds = algo.getSeeds(queue, d_points);
+    const auto nseeds = static_cast<uint32_t>(h_nClusters);
     if (nseeds == 0)
       return;
 
@@ -235,7 +234,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                         outputs);
     alpaka::exec<Acc1D>(
         queue, seedWorkDiv, KernelSetSeeds{}, seeds.data(), clueInputs.const_view(), outputs, nseeds);
-    // The seeds are owned by the Clusterer, which goes out of scope at the end of this function
+    // The seed buffer and the Clusterer go out of scope at the end of this function
     alpaka::wait(queue);
   }
 
