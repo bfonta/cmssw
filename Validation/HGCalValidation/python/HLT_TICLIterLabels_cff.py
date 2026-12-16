@@ -19,3 +19,14 @@ ngtScouting.toModify(
     hltTiclIterLabelsPSet,
     labels=[label for label in hltTiclIterLabelsPSet.labels if "L1Seeded" not in label]
 )
+
+
+# The barrel tracksters, for the associators and the validation
+hltTiclBarrelIterLabelsPSet = cms.PSet(
+    labels = cms.vstring('hltTiclTrackstersCLUE3DBarrel')
+)
+
+# ticl_dev: the barrel tracksters are built on the device with CLUEstering
+from Configuration.ProcessModifiers.ticl_barrel_cff import ticl_barrel
+from Configuration.ProcessModifiers.ticl_dev_cff import ticl_dev
+(ticl_barrel & ticl_dev).toModify(hltTiclBarrelIterLabelsPSet, labels = ['hltTiclTrackstersCLUEsteringBarrel'])

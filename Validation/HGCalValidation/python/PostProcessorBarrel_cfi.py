@@ -67,3 +67,20 @@ postProcessorBarrelTracksters = DQMEDHarvester('DQMGenericClient',
   outputFileName = cms.untracked.string(""),
   verbose = cms.untracked.uint32(4)
 )
+
+# The HLT clone: the barrel tracksters of the HLT and their sim tracksters
+from Validation.HGCalValidation.HLTBarrelValidator_cff import hltBarrelValidator
+from Validation.HGCalValidation.HLT_TICLIterLabels_cff import hltTiclBarrelIterLabelsPSet
+
+hltPrefix = 'HLT/BarrelCalorimeters/BarrelValidator/'
+hltTracksterLabels = hltTiclBarrelIterLabelsPSet.labels.copy()
+hltTracksterLabels.extend(['hltTiclSimTrackstersBarrel', 'hltTiclSimTrackstersBarrel_fromCPs'])
+
+hltSubdirsTracksters = [hltPrefix + iteration + '/' + label
+                        for label in (hltBarrelValidator.label_TSbyHitsCP.value(), hltBarrelValidator.label_TSbyLCs.value(),
+                                      hltBarrelValidator.label_TSbyLCsCP.value(), hltBarrelValidator.label_TSbyHits.value())
+                        for iteration in hltTracksterLabels]
+
+hltPostProcessorBarrelTracksters = postProcessorBarrelTracksters.clone(
+    subDirs = cms.untracked.vstring(hltSubdirsTracksters)
+)

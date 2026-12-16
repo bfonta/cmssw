@@ -16,6 +16,7 @@ from ..modules.hltTiclTrackstersCLUE3DHigh_cfi import *
 from ..sequences.HLTBarrelLayerClustersSequence_cfi import *
 from ..modules.hltTiclLayerTileBarrelProducer_cfi import *
 from ..modules.hltTiclTrackstersCLUE3DBarrel_cfi import *
+from ..sequences.HLTTiclCLUEsteringBarrelSequence_cfi import *
 
 HLTHgcalTiclPFClusteringForEgamma = cms.Sequence((hltHgcalDigis+hltHGCalUncalibRecHit+hltHGCalRecHit+hltParticleFlowRecHitHGC+HLTHgcalLayerClustersSequence+hltMergeLayerClusters+hltFilteredLayerClustersCLUE3DHigh+hltTiclSeedingGlobal+hltTiclLayerTileProducer+hltTiclTrackstersCLUE3DHigh+hltParticleFlowClusterHGCal+hltParticleFlowSuperClusterHGCal))
 
@@ -40,3 +41,23 @@ HLTHgcalTiclPFClusteringForEgamma_barrel = cms.Sequence((
 from Configuration.ProcessModifiers.ticl_barrel_cff import ticl_barrel
 ticl_barrel.toReplaceWith(HLTHgcalTiclPFClusteringForEgamma, HLTHgcalTiclPFClusteringForEgamma_barrel)
 
+
+# ticl_dev: the barrel tracksters are built on the device with CLUEstering
+from Configuration.ProcessModifiers.ticl_dev_cff import ticl_dev
+HLTHgcalTiclPFClusteringForEgamma_barrel_dev = cms.Sequence((
+  hltHgcalDigis+
+  hltHGCalUncalibRecHit+
+  hltHGCalRecHit+
+  hltParticleFlowRecHitHGC+
+  HLTHgcalLayerClustersSequence+
+  HLTBarrelLayerClustersSequence+
+  hltMergeLayerClusters+
+  hltFilteredLayerClustersCLUE3DHigh+
+  hltTiclSeedingGlobal+
+  hltTiclLayerTileProducer+
+  hltTiclTrackstersCLUE3DHigh+
+  hltParticleFlowClusterHGCal+
+  hltParticleFlowSuperClusterHGCal+
+  HLTTiclCLUEsteringBarrelSequence
+))
+(ticl_barrel & ticl_dev).toReplaceWith(HLTHgcalTiclPFClusteringForEgamma, HLTHgcalTiclPFClusteringForEgamma_barrel_dev)

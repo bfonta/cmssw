@@ -86,12 +86,14 @@ _phase2_hltpostvalidation_vector_hits += postProcessorHLTVectorHitsSoASequence
 
 _phase2_hltpostvalidation_WithBarrel = _phase2_hltpostvalidation.copy()
 _phase2_hltpostvalidation_WithBarrel += barrelValidatorPostProcessor
+_phase2_hltpostvalidation_WithBarrel += hltBarrelValidatorPostProcessor
 from Configuration.ProcessModifiers.ticl_barrel_cff import ticl_barrel
 ticl_barrel.toReplaceWith(hltpostvalidation, _phase2_hltpostvalidation_WithBarrel)
 
 # ticl_barrel replaces the sequence built above, so the two-modifier case needs its own arm
 _phase2_hltpostvalidation_vectorHits_WithBarrel = _phase2_hltpostvalidation_vector_hits.copy()
 _phase2_hltpostvalidation_vectorHits_WithBarrel += barrelValidatorPostProcessor
+_phase2_hltpostvalidation_vectorHits_WithBarrel += hltBarrelValidatorPostProcessor
 (phase2_common & phase2CAVectorHits & ticl_barrel).toReplaceWith(hltpostvalidation,
                                                             _phase2_hltpostvalidation_vectorHits_WithBarrel)
 

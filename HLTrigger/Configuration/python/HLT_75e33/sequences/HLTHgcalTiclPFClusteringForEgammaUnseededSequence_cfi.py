@@ -21,6 +21,7 @@ from ..modules.hltTiclTracksterLinksSuperclusteringDNNUnseeded_cfi import hltTic
 from ..modules.hltFilteredLayerClustersCLUE3DBarrel_cfi import *
 from ..modules.hltTiclLayerTileBarrelProducer_cfi import *
 from ..modules.hltTiclTrackstersCLUE3DBarrel_cfi import *
+from ..sequences.HLTTiclCLUEsteringBarrelSequence_cfi import *
 
 _HgcalLocalRecoUnseededSequence = cms.Sequence(hltHgcalDigis+hltHGCalUncalibRecHit+
                                                hltHGCalRecHit+hltParticleFlowRecHitHGC+
@@ -70,3 +71,12 @@ _HgcalTICLPatternRecognitionUnseededSequence_barrel = cms.Sequence(hltFilteredLa
 from Configuration.ProcessModifiers.ticl_barrel_cff import ticl_barrel
 ticl_barrel.toReplaceWith(_HgcalLocalRecoUnseededSequence, _HgcalLocalRecoUnseededSequence_barrel)
 ticl_barrel.toReplaceWith(_HgcalTICLPatternRecognitionUnseededSequence, _HgcalTICLPatternRecognitionUnseededSequence_barrel)
+
+# ticl_dev: the barrel tracksters are built on the device with CLUEstering
+from Configuration.ProcessModifiers.ticl_dev_cff import ticl_dev
+_HgcalTICLPatternRecognitionUnseededSequence_barrel_dev = cms.Sequence(hltFilteredLayerClustersCLUE3DHigh+
+                                                                       hltTiclSeedingGlobal+
+                                                                       hltTiclLayerTileProducer+
+                                                                       hltTiclTrackstersCLUE3DHigh+
+                                                                       HLTTiclCLUEsteringBarrelSequence)
+(ticl_barrel & ticl_dev).toReplaceWith(_HgcalTICLPatternRecognitionUnseededSequence, _HgcalTICLPatternRecognitionUnseededSequence_barrel_dev)

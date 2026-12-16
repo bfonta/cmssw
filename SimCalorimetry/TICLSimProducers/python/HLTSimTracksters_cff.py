@@ -79,6 +79,33 @@ hltTiclSimTrackstersTask = cms.Task(hltTrackAssociatorByHits,
                                     hltFilteredLayerClustersSimTracksters,
                                     hltTiclSimTracksters)
 
+# BARREL (ticl_barrel): the sim tracksters of the barrel calorimeters and their associators with the barrel tracksters
+hltFilteredLayerClustersSimTrackstersBarrel = _filteredLayerClustersProducer.clone(
+    ticlGeom = cms.ESInputTag('', 'hltWithBarrel'),
+    LayerClusters = cms.InputTag("hltMergeLayerClusters"),
+    LayerClustersInputMask = cms.InputTag("hltMergeLayerClusters","InitialLayerClustersMask"),
+    clusterFilter = "ClusterFilterByAlgo",
+    algo_number = [10, 11],
+    iteration_label = "hltTiclSimTrackstersBarrel",
+    max_layerId = 5
+)
+
+hltTiclSimTrackstersBarrel = hltTiclSimTracksters.clone(
+    ticlGeom = cms.ESInputTag('', 'hltWithBarrel'),
+    computeLocalTime = False,
+    filtered_mask = cms.InputTag("hltFilteredLayerClustersSimTrackstersBarrel","hltTiclSimTrackstersBarrel"),
+    layerClusterSimClusterAssociator = cms.InputTag("hltBarrelLayerClusterSimClusterAssociation"),
+    layerClusterCaloParticleAssociator = cms.InputTag("hltBarrelLayerClusterCaloParticleAssociation"),
+    cutTk = cms.string('abs(eta) < 1.48 && pt > 1. && quality("highPurity") && hitPattern().numberOfLostHits("MISSING_OUTER_HITS") < 5')
+)
+
+from Configuration.ProcessModifiers.ticl_barrel_cff import ticl_barrel
+_hltTiclSimTrackstersTask = hltTiclSimTrackstersTask.copy()
+_hltTiclSimTrackstersTask.add(hltFilteredLayerClustersSimTrackstersBarrel,
+                              hltTiclSimTrackstersBarrel,
+                              hltBarrelTracksterAssociatorsTask)
+ticl_barrel.toReplaceWith(hltTiclSimTrackstersTask, _hltTiclSimTrackstersTask)
+
 hltTiclSimTrackstersSeq = cms.Sequence(
     hltTiclSimTrackstersTask
 )

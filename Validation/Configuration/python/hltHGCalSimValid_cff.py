@@ -89,6 +89,58 @@ hltAllTrackstersToSimTrackstersAssociationsByHits = _AllTracksterToSimTracksterA
 from SimCalorimetry.HGCalAssociatorProducers.hltLCToCPAssociation_cfi import hltHGCalLCToCPAssociatorByEnergyScoreProducer, hltHGCalLayerClusterCaloParticleAssociation
 from SimCalorimetry.HGCalAssociatorProducers.hltLCToSCAssociation_cfi import hltHGCalLCToSCAssociatorByEnergyScoreProducer, hltHGCalLayerClusterSimClusterAssociation
 
+## Barrel (ticl_barrel): the barrel tracksters and the barrel sim tracksters, by layer clusters and by hits
+from Validation.HGCalValidation.HLT_TICLIterLabels_cff import hltTiclBarrelIterLabelsPSet as _hltTiclBarrelIterLabelsPSet
+from SimCalorimetry.HGCalAssociatorProducers.LCToTSAssociator_cfi import allBarrelLayerClusterToTracksterAssociations as _allBarrelLayerClusterToTracksterAssociations
+from SimCalorimetry.HGCalAssociatorProducers.TSToSimTSAssociation_cfi import allBarrelTrackstersToSimTrackstersAssociationsByLCs as _allBarrelTrackstersToSimTrackstersAssociationsByLCs
+from SimCalorimetry.HGCalAssociatorProducers.HitToTracksterAssociation_cfi import allHitToBarrelTracksterAssociations as _allHitToBarrelTracksterAssociations
+from SimCalorimetry.HGCalAssociatorProducers.TSToSimTSAssociationByHits_cfi import allBarrelTrackstersToSimTrackstersAssociationsByHits as _allBarrelTrackstersToSimTrackstersAssociationsByHits
+from SimCalorimetry.HGCalAssociatorProducers.barrelHitToSimClusterCaloParticleAssociator_cfi import barrelHitToSimClusterCaloParticleAssociator as _barrelHitToSimClusterCaloParticleAssociator
+
+_hltSimTrackstersBarrel = ['hltTiclSimTrackstersBarrel', 'hltTiclSimTrackstersBarrel:fromCPs']
+
+hltAllBarrelLayerClusterToTracksterAssociations = _allBarrelLayerClusterToTracksterAssociations.clone(
+    layer_clusters = cms.InputTag("hltMergeLayerClusters"),
+    tracksterCollections = cms.VInputTag(
+        *[cms.InputTag(label) for label in _hltTiclBarrelIterLabelsPSet.labels],
+        *[cms.InputTag(label) for label in _hltSimTrackstersBarrel],
+    )
+)
+
+hltAllBarrelTrackstersToSimTrackstersAssociationsByLCs = _allBarrelTrackstersToSimTrackstersAssociationsByLCs.clone(
+    allLCtoTSAccoc = cms.string("hltAllBarrelLayerClusterToTracksterAssociations"),
+    layerClusters = cms.InputTag("hltMergeLayerClusters"),
+    tracksterCollections = cms.VInputTag(*_hltTiclBarrelIterLabelsPSet.labels),
+    simTracksterCollections = cms.VInputTag(*_hltSimTrackstersBarrel),
+)
+
+hltBarrelHitToSimClusterCaloParticleAssociator = _barrelHitToSimClusterCaloParticleAssociator.clone(
+    hitMap = 'hltRecHitMapProducer:barrelRecHitMap',
+    hits = 'hltRecHitMapProducer:RefProdVectorPFRecHitCollection'
+)
+
+hltAllHitToBarrelTracksterAssociations = _allHitToBarrelTracksterAssociations.clone(
+    hitMapTag = cms.InputTag("hltRecHitMapProducer", "barrelRecHitMap"),
+    hits = cms.InputTag("hltRecHitMapProducer", "RefProdVectorPFRecHitCollection"),
+    layerClusters = cms.InputTag("hltMergeLayerClusters"),
+    tracksterCollections = cms.VInputTag(*_hltTiclBarrelIterLabelsPSet.labels, *_hltSimTrackstersBarrel)
+)
+
+hltAllBarrelTrackstersToSimTrackstersAssociationsByHits = _allBarrelTrackstersToSimTrackstersAssociationsByHits.clone(
+    allHitToTSAccoc = cms.string("hltAllHitToBarrelTracksterAssociations"),
+    hitToCaloParticleMap = cms.InputTag("hltBarrelHitToSimClusterCaloParticleAssociator", "hitToCaloParticleMap"),
+    hitToSimClusterMap = cms.InputTag("hltBarrelHitToSimClusterCaloParticleAssociator", "hitToSimClusterMap"),
+    hits = cms.InputTag("hltRecHitMapProducer", "RefProdVectorPFRecHitCollection"),
+    tracksterCollections = cms.VInputTag(*_hltTiclBarrelIterLabelsPSet.labels),
+    simTracksterCollections = cms.VInputTag(*_hltSimTrackstersBarrel),
+)
+
+hltBarrelTracksterAssociatorsTask = cms.Task(hltBarrelHitToSimClusterCaloParticleAssociator,
+                                             hltAllBarrelLayerClusterToTracksterAssociations,
+                                             hltAllBarrelTrackstersToSimTrackstersAssociationsByLCs,
+                                             hltAllHitToBarrelTracksterAssociations,
+                                             hltAllBarrelTrackstersToSimTrackstersAssociationsByHits)
+
 hltHgcalAssociatorsTask = cms.Task(hltHGCalRecHitMapProducer,
                                    hltHGCalLCToCPAssociatorByEnergyScoreProducer,
                                    hltHGCalLCToSCAssociatorByEnergyScoreProducer,
